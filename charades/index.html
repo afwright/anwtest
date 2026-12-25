@@ -119,7 +119,7 @@ input,textarea{width:100%;min-height:48px;border:0;border-radius:12px;padding:10
 <main id="setup"><div class="in">
   <section><h2>Who's playing?</h2><div id="ppl" class="opt"></div>
     <button id="add" data-a="add">Add a player</button>
-    <p class="note">Little cards all have pictures, so no reading needed. Most Kid cards have one too. Kid suits about 6 to 9. Big is for older kids and grown-ups. Cards match the player whose turn it is.</p></section>
+    <p class="note">Little cards all have pictures, so no reading needed. Most Kid cards have one too. Kid suits about 6 to 9. Big is for older kids and grown-ups. Cards match the player whose turn it is. With a Little player in the phone-on-forehead game, everyone gets picture cards, so the little ones can act too.</p></section>
   <section><h2>What's on the cards?</h2><div id="cats" class="seg"></div>
     <label for="own">Your own words, one per line</label>
     <textarea id="own" rows="3" placeholder="Grandpa snoring&#10;Our dog at bath time"></textarea>
@@ -170,7 +170,7 @@ const pic=k=>PX[k]?"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://
 const img=c=>pic(c.e)?`<img class="pic" alt="" src="${pic(c.e)}">`:"";
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const KEY="family-charades";
-let S={p:[{n:"Grown-up",l:2,s:0},{n:"Big kid",l:1,s:0},{n:"Little kid",l:0,s:0}],cats:[...CATS],own:"",mode:"tilt",log:[],secs:60,rounds:2,fam:0,snd:1,used:[],
+let S={p:[{n:"Grown-up",l:2,s:0},{n:"Big kid",l:1,s:0},{n:"Middle kid",l:0,s:0},{n:"Little kid",l:0,s:0}],cats:[...CATS],own:"",mode:"tilt",log:[],secs:90,rounds:2,fam:1,snd:1,used:[],
  v:"setup",turn:0,card:null,left:0,swaps:2,team:0,prev:null,paused:false};
 let tick=0,end=0,ac=null,lock=null;
 
@@ -191,9 +191,11 @@ const awake=async()=>{try{lock=await navigator.wakeLock.request("screen")}catch{
 
 function pool(lv,cat){return DECK[cat][lv].split(",").map(x=>{const[w,e]=x.split("|");return{w,e:e||"",c:cat,k:lv+":"+w}})}
 function deal(){
-  const lv=me().l,fresh=a=>a.filter(c=>!S.used.includes(c.k)),now=S.card?.k;
+  // On the forehead it is the actors who read the card, so with a Little player about
+  // every card needs a picture. Big has none, so those turns borrow the Kid deck.
+  const pics=S.mode==="tilt"&&S.p.some(p=>!p.l),lv=pics?Math.min(1,me().l):me().l,fresh=a=>a.filter(c=>!S.used.includes(c.k)),now=S.card?.k;
   const own=lv?[...new Set(S.own.split("\n").map(x=>x.trim()).filter(Boolean))].map(w=>({w,e:"",c:"Our own words",k:"own:"+w})):[];
-  const all=(S.cats.length?S.cats:own.length?[]:CATS).flatMap(c=>pool(lv,c));
+  const all=(S.cats.length?S.cats:own.length?[]:CATS).flatMap(c=>pool(lv,c)).filter(c=>!pics||c.e);
   // a Little player still needs a deck when only the family's own words are switched on
   if(!all.length&&!own.length)all.push(...CATS.flatMap(c=>pool(lv,c)));
   const o=fresh(own),a=fresh(all);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Family charades</title>
-<meta name="claude:search" content="A charades party game for families, played with one phone. In the main mode a player holds the phone to their forehead while everyone else acts out the word on it, then dips it down for correct or tips it up to pass. A second mode is classic charades with one actor and a secret card. Cards match each player's level, with pictures for children who cannot read yet. Looks like a toy theatre with red curtains and a mime. Like Heads Up; also called an acting, guessing or mime game.">
+<meta name="claude:search" content="A charades party game for families, played with one phone. In the main mode a player holds the phone to their forehead while everyone else acts out the word on it, then dips it down for correct or tips it up to pass. A second mode is classic charades with one actor and a secret card. Cards match each player's level, with pictures for children who cannot read yet, and families can add photo cards of their own. Looks like a toy theatre with red curtains and a mime. Like Heads Up; also called an acting, guessing or mime game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
 :root{color-scheme:light;--red:#c4162f;--dark:#8d0c20;--sky:#8fdcec;--sun:#ffd02e;--ink:#3a0710;--paper:#fff}
@@ -23,17 +23,19 @@ button:active{transform:translateY(2px)}
 /* the theatre */
 #set{position:relative;overflow:hidden;background:var(--sky);height:46vh;min-height:310px}
 .game #set{height:100%;min-height:560px}
-#scene{position:absolute;inset:0;width:100%;height:100%}
+#scene{overflow:visible;position:absolute;inset:0;width:100%;height:100%}
 .cur{position:absolute;top:0;bottom:0;width:51%;background:repeating-linear-gradient(90deg,#a80f26 0,#d11c38 22px,#e02c48 32px,#c4162f 44px,#8d0c20 60px);transition:transform .7s ease-in-out}
 .cur.l{left:0;transform:translateX(-80%)}.cur.r{right:0;transform:translateX(80%)}
 .shut .cur{transform:none}
 .val{position:absolute;top:-2px;left:0;width:100%;height:58px}
 #play{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:76px 20px 24px;gap:14px;overflow-y:auto}
+#play[hidden]{display:none}
 .shut #play{justify-content:center;color:#fff}
 .title{position:absolute;left:14%;right:14%;top:74px;text-align:center}
+@media(max-height:480px){.title{top:48px}.title h1{font-size:34px}}
 .card{background:var(--paper);color:var(--ink);border-radius:22px;padding:26px 22px;width:min(100%,400px);display:grid;gap:10px;box-shadow:0 10px 0 #5f0614}
 .word{font-size:clamp(36px,10vw,50px);overflow-wrap:anywhere}
-.pic{width:140px;height:140px;margin:auto}.shut #play>.pic{margin:0;background:#fff;border-radius:22px;padding:12px;flex:none}
+.pic{width:140px;height:140px;margin:auto;object-fit:cover;border-radius:16px}.shut #play>.pic{margin:0;background:#fff;border-radius:22px;padding:12px;flex:none}
 .acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:min(100%,460px)}
 .acts .big{flex:1 1 100%}
 .quiet{background:#5f0614;color:#fff}
@@ -47,7 +49,20 @@ button:active{transform:translateY(2px)}
 .score li.top{background:var(--sun);color:var(--ink)}
 .score b{white-space:nowrap}
 
+#go{position:absolute;left:50%;bottom:16px;width:180px;margin-left:-90px}.game #go{display:none}
+#fs{position:absolute;z-index:4;top:4px;right:8px;width:48px;padding:0;background:none;color:#fff;display:grid;place-items:center}
+#fs[hidden],#fsn[hidden]{display:none}
+.bits{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.bits i{position:absolute;top:-24px;width:12px;height:20px;animation:fall 3.4s ease-in both}
+@keyframes fall{to{transform:translateY(115vh) rotate(700deg)}}
+#live.hurry #lt{animation:beat 1s infinite}@keyframes beat{50%{transform:scale(1.35)}}
+
 /* the box office */
+.ph{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-items:center}
+.ph img{width:48px;height:48px;object-fit:cover;border-radius:12px}
+.file{position:relative;display:grid;place-items:center;min-height:48px;border-radius:14px;background:#fff;color:var(--ink);font-weight:800;cursor:pointer}
+.file input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+.file:focus-within{outline:4px solid #0a5bd3;outline-offset:2px}
 #setup{background:var(--red);color:#fff;padding:28px max(5vw,16px) 40px}
 .game #setup{display:none}
 .in{max-width:1000px;margin:auto;display:grid;gap:30px 44px;grid-template-columns:minmax(0,1fr)}
@@ -72,7 +87,7 @@ input,textarea{width:100%;min-height:48px;border:0;border-radius:12px;padding:10
 #rot.cw{transform:translate(-50%,-50%) rotate(90deg)}#rot.ccw{transform:translate(-50%,-50%) rotate(-90deg)}
 #lt{font-family:"Lilita One","Arial Black",sans-serif;font-size:max(28px,8cqh)}
 #lw{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-family:"Lilita One","Arial Black",sans-serif;font-size:min(27cqh,calc(160cqw/var(--n,10)))}
-#lw{width:100%;gap:4cqw}#lw img{width:min(38cqh,70cqw);aspect-ratio:1;flex:none;background:#fff;border-radius:12%;padding:2%}#lw img+span{font-size:min(16cqh,calc(150cqw/var(--n,10)))}
+#lw{width:100%;gap:4cqw}#lw img{width:min(38cqh,70cqw);aspect-ratio:1;object-fit:cover;flex:none;background:#fff;border-radius:12%;padding:2%}#lw img+span{font-size:min(16cqh,calc(150cqw/var(--n,10)))}
 @container (min-aspect-ratio:1/1){#lw{flex-direction:row}#lw img{width:54cqh}#lw img+span{font-size:min(22cqh,calc(105cqw/var(--n,10)))}}
 #lb .big{background:#fff}
 #lb{display:flex;gap:12px;width:100%;max-width:640px;justify-content:center}
@@ -81,7 +96,8 @@ input,textarea{width:100%;min-height:48px;border:0;border-radius:12px;padding:10
 .tally li{background:none;padding:0}.tally button[aria-pressed=false]{background:#5f0614;color:#fff}
 .how{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:18px}
 @media(min-width:700px){.title{left:20%;right:20%}.game #play{padding-top:90px}}
-@media(prefers-reduced-motion:reduce){.cur{transition:none}}
+@media(max-height:480px){.game #set{min-height:0}.game #play{padding:44px 64px 12px;gap:8px;justify-content:safe center}.val{height:36px}.how{font-size:16px;gap:2px}#play h1{font-size:32px}.game .big{min-height:52px}.sun{width:110px;height:110px}.clock{font-size:42px}.card{padding:12px 22px}.card .pic{width:90px;height:90px}}
+@media(prefers-reduced-motion:reduce){.cur{transition:none}.bits{display:none}#live.hurry #lt{animation:none}}
 </style>
 </head>
 <body>
@@ -89,10 +105,10 @@ input,textarea{width:100%;min-height:48px;border:0;border-radius:12px;padding:10
   <svg id="scene" viewBox="0 0 800 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="#5cc6e4"/><stop offset="1" stop-color="#d5f4ee"/></linearGradient>
     <clipPath id="sh"><path d="M352 440q48-26 96 0l10 116H342z"/></clipPath></defs>
-    <rect width="800" height="700" fill="url(#sk)"/>
+    <path d="M-1600 0h4000v700h-4000z" fill="url(#sk)"/>
     <g fill="#fff"><path d="M130 250a34 34 0 0 1 62-14 28 28 0 0 1 46 22 20 20 0 0 1-4 40H130a24 24 0 0 1 0-48z"/><path d="M560 310a28 28 0 0 1 52-12 24 24 0 0 1 38 18 17 17 0 0 1-3 34h-87a20 20 0 0 1 0-40z"/></g>
-    <path d="M0 500q130-110 280-30t290-40 230 60v210H0z" fill="#8ccf7e"/><path d="M0 550q210-90 420-20t380-30v200H0z" fill="#57ad63"/>
-    <path d="M0 610h800v90H0z" fill="#d48a45"/><path d="M0 610h800v12H0z" fill="#f0ad66"/>
+    <path d="M-1600 480q300-120 700 0t900 20q130-110 280-30t290-40 230 60 700-50 900 60v200h-4000z" fill="#8ccf7e"/><path d="M-1600 540q400-80 800 0t800 10q210-90 420-20t380-30 800 20 800 20v160h-4000z" fill="#57ad63"/>
+    <path d="M-1600 610h4000v90h-4000z" fill="#d48a45"/><path d="M-1600 610h4000v12h-4000z" fill="#f0ad66"/>
     <path d="M150 622 110 700M280 622l-20 78M400 622v78M520 622l20 78M650 622l40 78" stroke="#a9652b" stroke-width="4"/>
     <ellipse cx="404" cy="650" rx="92" ry="12" fill="#a9652b"/>
     <!-- mime, hands on an invisible wall -->
@@ -112,7 +128,9 @@ input,textarea{width:100%;min-height:48px;border:0;border-radius:12px;padding:10
   <div class="cur l"></div><div class="cur r"></div>
   <svg class="val" preserveAspectRatio="none" viewBox="0 0 800 58" aria-hidden="true"><path d="M0 0h800v34q-50 44-100 0-50 44-100 0-50 44-100 0-50 44-100 0-50 44-100 0-50 44-100 0-50 44-100 0-50 44-100 0z" fill="#8d0c20"/><path d="M0 34q50 44 100 0 50 44 100 0 50 44 100 0 50 44 100 0 50 44 100 0 50 44 100 0 50 44 100 0 50 44 100 0" fill="none" stroke="#ffd02e" stroke-width="5"/></svg>
   <div class="title" id="title"><h1>Family charades</h1></div>
+  <button class="big" id="go" data-a="start">Play</button>
   <div id="play" hidden></div>
+  <button id="fs" data-a="fs" aria-label="Full screen" aria-pressed="false" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button>
 </div>
 <div id="live" hidden><div id="rot"><div id="lt"></div><div id="lw" aria-live="assertive"></div><div id="lb"></div></div></div>
 
@@ -121,10 +139,15 @@ input,textarea{width:100%;min-height:48px;border:0;border-radius:12px;padding:10
     <button id="add" data-a="add">Add a player</button>
     <p class="note">Little cards all have pictures, so no reading needed. Most Kid cards have one too. Kid suits about 6 to 9. Big is for older kids and grown-ups. Cards match the player whose turn it is. With a Little player in the phone-on-forehead game, everyone gets picture cards, so the little ones can act too.</p></section>
   <section><h2>What's on the cards?</h2><div id="cats" class="seg"></div>
+    <span>Photo cards: Grandma, the dog, a favorite toy</span>
+    <div id="phs" class="opt"></div>
+    <label class="file">Add photos<input id="ph" type="file" accept="image/*" multiple></label>
+    <p class="note" id="phn" role="status">Photos stay in this browser on this device. They turn up often, for every player.</p>
     <label for="own">Your own words, one per line</label>
     <textarea id="own" rows="3" placeholder="Grandpa snoring&#10;Our dog at bath time"></textarea>
     <p class="note">These turn up often for Kid and Big players.</p></section>
   <section class="wide"><h2>How shall we play?</h2><div id="opts" class="opt"></div>
+    <p class="note" id="fsn" hidden>This browser has no full screen for web pages (iPhones don't). Turning the phone sideways gives the most room.</p>
     <button class="big start" data-a="start">Start the show</button><claude-share></claude-share>
     <p class="note">Pictures: <a href="https://github.com/microsoft/fluentui-emoji" style="color:#fff">Fluent Emoji</a> by Microsoft, MIT license.</p></section>
 </div></main>
@@ -163,14 +186,19 @@ const CATS=Object.keys(DECK),LV=["Little","Kid","Big"];
 const OPTS={mode:["Game",[["tilt","Phone on forehead"],["act","One actor, secret card"]]],
  secs:["Time per turn",[[60,"60 seconds"],[90,"90 seconds"],[120,"2 minutes"],[0,"No clock"]]],
  rounds:["Turns each",[[2,"2"],[3,"3"],[5,"5"]]],
+ sens:["Tilt needed",[[0,"Gentle"],[1,"Normal"],[2,"Big dip"]]],
+ fs:["Full screen",[[1,"On"],[0,"Off"]]],
  fam:["Stars",[[0,"Each player"],[1,"One family score"]]],
  snd:["Sounds",[[1,"On"],[0,"Off"]]]};
 const PX=window.PICTURES||{};
-const pic=k=>PX[k]?"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 32 32">${PX[k]}</svg>`):"";
+let PH=[];                            // photo cards: {id,n,src}, kept apart from the game state
+try{PH=JSON.parse(localStorage.getItem("family-charades-photos"))||[]}catch{}
+const keepPH=()=>{try{localStorage.setItem("family-charades-photos",JSON.stringify(PH));return true}catch{return false}};
+const pic=k=>k?.startsWith("photo:")?PH.find(x=>x.id===k.slice(6))?.src||"":PX[k]?"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 32 32">${PX[k]}</svg>`):"";
 const img=c=>pic(c.e)?`<img class="pic" alt="" src="${pic(c.e)}">`:"";
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const KEY="family-charades";
-let S={p:[{n:"Grown-up",l:2,s:0},{n:"Big kid",l:1,s:0},{n:"Middle kid",l:0,s:0},{n:"Little kid",l:0,s:0}],cats:[...CATS],own:"",mode:"tilt",log:[],secs:90,rounds:2,fam:1,snd:1,used:[],
+let S={p:[{n:"Grown-up",l:2,s:0},{n:"Big kid",l:1,s:0},{n:"Middle kid",l:0,s:0},{n:"Little kid",l:0,s:0}],cats:[...CATS],own:"",mode:"tilt",sens:1,fs:1,best:{},was:null,log:[],secs:90,rounds:2,fam:1,snd:1,used:[],
  v:"setup",turn:0,card:null,left:0,swaps:2,team:0,prev:null,paused:false};
 let tick=0,end=0,ac=null,lock=null;
 
@@ -194,7 +222,7 @@ function deal(){
   // On the forehead it is the actors who read the card, so with a Little player about
   // every card needs a picture. Big has none, so those turns borrow the Kid deck.
   const pics=S.mode==="tilt"&&S.p.some(p=>!p.l),lv=pics?Math.min(1,me().l):me().l,fresh=a=>a.filter(c=>!S.used.includes(c.k)),now=S.card?.k;
-  const own=lv?[...new Set(S.own.split("\n").map(x=>x.trim()).filter(Boolean))].map(w=>({w,e:"",c:"Our own words",k:"own:"+w})):[];
+  const own=[...PH.map(x=>({w:x.n.trim()||"Mystery photo",e:"photo:"+x.id,c:"Our family",k:"ph:"+x.id})),...lv?[...new Set(S.own.split("\n").map(x=>x.trim()).filter(Boolean))].map(w=>({w,e:"",c:"Our own words",k:"own:"+w})):[]];
   const all=(S.cats.length?S.cats:own.length?[]:CATS).flatMap(c=>pool(lv,c)).filter(c=>!pics||c.e);
   // a Little player still needs a deck when only the family's own words are switched on
   if(!all.length&&!own.length)all.push(...CATS.flatMap(c=>pool(lv,c)));
@@ -206,6 +234,27 @@ function deal(){
     if(from.length>1)from=from.filter(c=>c.k!==now);
   }
   S.card=from[Math.floor(Math.random()*from.length)];S.used.push(S.card.k);
+}
+const FE=document.documentElement,canFS=!!(document.fullscreenEnabled&&FE.requestFullscreen);
+async function full(on){try{if(on&&!document.fullscreenElement)await FE.requestFullscreen({navigationUI:"hide"});else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch{}}
+document.addEventListener("fullscreenchange",()=>{const on=!!document.fullscreenElement;$("fs").setAttribute("aria-pressed",on);$("fs").setAttribute("aria-label",on?"Leave full screen":"Full screen")});
+$("fs").hidden=!canFS;$("fsn").hidden=canFS;
+async function shrink(file){          // 480px square JPEG, so dozens fit in browser storage
+  const u=URL.createObjectURL(file),im=new Image();im.src=u;
+  try{await im.decode()}finally{URL.revokeObjectURL(u)}
+  const c=document.createElement("canvas"),m=Math.min(im.naturalWidth,im.naturalHeight);c.width=c.height=480;
+  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,480,480);
+  x.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,480,480);
+  return c.toDataURL("image/jpeg",.8);
+}
+async function addPhotos(files){
+  let msg="Now type who or what is in each photo.";
+  for(const f of files){
+    try{PH.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),n:"",src:await shrink(f)})}
+    catch{msg="One of those files couldn't be opened as a photo.";continue}
+    if(!keepPH()){PH.pop();keepPH();msg="There's no room for more photos in this browser. Remove one to add another.";break}
+  }
+  setup();$("phn").textContent=msg;[...$("phs").querySelectorAll("input")].find(i=>!i.value)?.focus();
 }
 function stop(){clearInterval(tick);tick=0}
 function run(){
@@ -221,18 +270,18 @@ function clock(){const c=$("clk");if(!c)return;c.textContent=Math.ceil(S.left);
   $("ring").style.strokeDashoffset=100-100*Math.min(1,S.left/S.secs)}
 function go(v){S.v=v;render();save();const f=$("play").querySelector("h1");if(f){f.tabIndex=-1;f.focus({preventScroll:true})}$("play").scrollTop=0}
 
-const board=()=>S.fam?`<ul class="score"><li class="top"><span>Family score</span><b>${stars(S.team)}</b></li></ul>`
+const board=()=>S.fam?`<ul class="score"><li class="top"><span>Family score</span><b>${stars(S.team)}</b></li>${S.best[recKey()]?`<li><span>Family record</span><b>${stars(S.best[recKey()])}</b></li>`:""}</ul>`
  :`<ul class="score">${S.p.map((p,i)=>[p.s,i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).map(([s,i])=>`<li class="${s&&s===Math.max(...S.p.map(p=>p.s))?"top":""}"><span>${esc(name(i))}</span><b>${stars(s)}</b></li>`).join("")}</ul>`;
 const undo=()=>S.prev?`<button class="quiet" data-a="undo">Undo last turn</button>`:"";
 const VIEW={
- pass:()=>`<h1>${myName()}, you're on!</h1>${S.mode==="tilt"?`<ul class="how"><li>Hold the phone sideways on your forehead, screen facing out.</li><li>Everyone else acts out the word. You guess.</li><li>Dip it down for correct. Tip it up to pass.</li></ul>
+ pass:()=>`<h1>${myName()}, you're on!</h1>${S.mode==="tilt"?`<ul class="how"><li>Hold the phone sideways on your forehead, screen facing out.</li><li>Everyone else acts out the word. You guess.</li>${S.p.some(p=>!p.l)?"<li>Little ones may moo, roar and beep.</li>":""}<li>Dip it down for correct. Tip it up to pass.</li></ul>
   <div class="acts"><button class="big" data-a="ready">I'm ready</button></div>`:`<p>Take the phone. Everyone else, no peeking.</p>
   <div class="acts"><button class="big" data-a="see">Show my card</button></div>`}
   <p>Turn ${S.turn+1} of ${S.p.length*S.rounds}</p>${S.turn?board():""}
   <div class="acts">${undo()}<button class="quiet" data-a="finish">End the show</button></div>`,
  card:()=>`<h1 style="font-size:28px">Act this out, ${myName()}</h1>
   <div class="card">${img(S.card)}<div class="word">${esc(S.card.w)}</div><p>${esc(S.card.c)}</p></div>
-  <p>No talking and no sounds. Put the phone where everyone can see it.</p>
+  <p>${S.p.some(p=>!p.l)?"No talking. Little ones may moo, roar and beep.":"No talking and no sounds."} Put the phone where everyone can see it.</p>
   <div class="acts"><button class="big" data-a="act">Hide it and ${S.paused?"carry on":"start"}</button>
   ${S.swaps&&!S.paused?`<button class="quiet" data-a="swap">Different card (${S.swaps} left)</button>`:""}</div>`,
  act:()=>`<h1 style="font-size:32px">What is ${myName()} acting?</h1><p class="hint">Clue: ${esc(S.card.c)}</p>
@@ -251,8 +300,8 @@ const VIEW={
   <ul class="score tally">${S.log.map((c,i)=>`<li><button aria-pressed="${c.ok}" data-a="flip" data-i="${i}"><span>${esc(c.w)}</span><b>${c.ok?"Correct":"Passed"}</b></button></li>`).join("")}</ul>`:""}
   <div class="acts"><button class="big" data-a="bank">Next</button></div>`},
  end:()=>{const m=Math.max(...S.p.map(p=>p.s)),w=S.p.map((p,i)=>p.s===m?esc(name(i)):0).filter(Boolean);
-  const t=S.fam||!m||w.length===S.p.length?"Everyone, take a bow!":(w.length>1?w.slice(0,-1).join(", ")+" and "+w.at(-1)+", take a bow!":w[0]+", take a bow!");
-  return`<h1>${t}</h1>${board()}<div class="acts"><button class="big" data-a="again">Play again</button>${undo()}<button class="quiet" data-a="setup">Change players or cards</button></div>`}
+  const t=S.fam&&S.was?.b&&S.team>S.was.b?"New family record!":S.fam||!m||w.length===S.p.length?"Everyone, take a bow!":(w.length>1?w.slice(0,-1).join(", ")+" and "+w.at(-1)+", take a bow!":w[0]+", take a bow!");
+  return`<div class="bits" aria-hidden="true">${Array.from({length:36},(_,i)=>`<i style="left:${(i*37)%100}%;background:${["#ffd02e","#fff","#5cc6e4","#8ccf7e"][i%4]};animation-delay:${(i%9)*.22}s"></i>`).join("")}</div><h1>${t}</h1>${board()}<div class="acts"><button class="big" data-a="again">Play again</button>${undo()}<button class="quiet" data-a="setup">Change players or cards</button></div>`}
 };
 const seg=(on,a,d,t)=>`<button aria-pressed="${!!on}" data-a="${a}" ${d}>${esc(t)}</button>`;
 function setup(){
@@ -261,17 +310,24 @@ function setup(){
    <div class="seg" role="group" aria-label="Card level">${LV.map((l,k)=>seg(p.l===k,"lv",`data-i="${i}" data-k="${k}"`,l)).join("")}</div></div>`).join("");
   $("add").hidden=S.p.length>7;
   $("cats").innerHTML=CATS.map((c,i)=>seg(S.cats.includes(c),"cat",`data-i="${i}"`,c)).join("");
-  $("opts").innerHTML=Object.entries(OPTS).map(([k,[t,o]])=>`<div class="opt"><span>${t}</span><div class="seg" role="group" aria-label="${t}">${o.filter(([v])=>!(k==="secs"&&!v&&S.mode==="tilt")).map(([v,l])=>seg(S[k]===v,"opt",`data-k="${k}" data-v="${v}"`,l)).join("")}</div></div>`).join("");
+  $("opts").innerHTML=Object.entries(OPTS).filter(([k])=>!(k==="sens"&&S.mode!=="tilt")&&!(k==="fs"&&!canFS)).map(([k,[t,o]])=>`<div class="opt"><span>${t}</span><div class="seg" role="group" aria-label="${t}">${o.filter(([v])=>!(k==="secs"&&!v&&S.mode==="tilt")).map(([v,l])=>seg(S[k]===v,"opt",`data-k="${k}" data-v="${v}"`,l)).join("")}</div></div>`).join("");
+  $("phs").innerHTML=PH.map((x,i)=>`<div class="ph"><img alt="" src="${esc(x.src)}"><input id="p${i}" data-p="${i}" maxlength="24" autocomplete="off" placeholder="Who or what is it?" aria-label="Name for photo ${i+1}" value="${esc(x.n)}"><button class="x" data-a="unph" data-i="${i}" aria-label="Remove photo ${i+1}">✕</button></div>`).join("");
   if($("own").value!==S.own)$("own").value=S.own;
 }
+// keep the whole mime in view: fit by height on wide stages, fill on tall ones
+const fit=()=>$("scene").setAttribute("preserveAspectRatio","xMidYMax "+($("set").clientWidth>$("set").clientHeight*8/7?"meet":"slice"));
+addEventListener("resize",fit);
 function render(){
    const g=S.v!=="setup";document.body.classList.toggle("game",g);
   $("title").hidden=g;$("play").hidden=!g;
   $("set").classList.toggle("shut",g&&S.v!=="act");
+  fit();
   if(g){$("play").innerHTML=VIEW[S.v]();if(S.v==="act"&&S.secs)clock()}else setup();
 }
 const fresh=()=>{S.p.forEach(p=>p.s=0);S.team=0;S.turn=0;S.prev=null;turn()};
-function turn(){S.card=null;S.paused=false;S.swaps=2;S.left=S.secs;S.log=[];go(last()?"end":"pass");if(S.v==="end")beep([[523,0,.2],[659,.15,.2],[784,.3,.2],[1047,.45,.7]])}
+const recKey=()=>[S.mode,S.secs,S.rounds,S.p.length].join("-"); // compare like with like
+function record(){S.was=null;if(!S.fam||!S.team)return;const k=recKey(),b=S.best[k]||0;S.was={k,b};if(S.team>b)S.best[k]=S.team}
+function turn(){S.card=null;S.paused=false;S.swaps=2;S.left=S.secs;S.log=[];if(last())record();go(last()?"end":"pass");if(S.v==="end")beep([[523,0,.2],[659,.15,.2],[784,.3,.2],[1047,.45,.7]])}
 function finishTurn(guess,n=0){
   S.prev={s:S.p.map(p=>p.s),team:S.team,turn:S.turn};
   if(guess!=null){if(S.fam)S.team++;else{me().s++;S.p[guess].s++}}
@@ -280,8 +336,8 @@ function finishTurn(guess,n=0){
 }
 // ---- Tilt. up = which way the screen faces: +1 at the ceiling, 0 upright, -1 at the floor.
 // Taken from orientation angles because iOS and Android disagree on the sign of raw acceleration.
-const DIP=.6,REST=.35;
-let up=null,side=0,seen=0,phase="",calm=0,cd=0,perm=null,permOK=false,live=0,flash=0;
+const REST=.35,DIP=()=>[.48,.62,.8][S.sens]; // and hold it a moment, so a wobble is not an answer
+let up=null,side=0,seen=0,phase="",calm=0,cd=0,perm=null,permOK=false,live=0,flash=0,held=0;
 addEventListener("deviceorientation",e=>{
   if(e.beta==null||e.gamma==null)return;
   const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;
@@ -320,11 +376,11 @@ function aim(){
 }
 function countdown(){phase="count";cd=Date.now()+3000;calm=0;$("lb").innerHTML=btn("quit","Back","quiet")}
 function buttons(){$("lb").innerHTML=(sensing()?"":btn("miss","Pass","quiet")+btn("hit","Correct","big"))+btn("halt","Stop","quiet")}
-function nextCard(){deal();phase="card";face("",Math.ceil(S.left),S.card.w,S.card.e);buttons()}
+function nextCard(){deal();phase="card";held=0;face("",Math.ceil(S.left),S.card.w,S.card.e);$("live").classList.toggle("hurry",S.left<=10);buttons()}
 function mark(ok){
   if(phase!=="card")return;
   S.log.push({w:S.card.w,ok});S.card=null;phase="flash";flash=Date.now();save();
-  face(ok?"yes":"no",Math.ceil(S.left),ok?"Correct!":"Pass");
+  const got=S.log.filter(c=>c.ok).length;face(ok?"yes":"no",got?got+" so far":"Keep going",ok?"Correct!":"Pass");
   beep(ok?[[784,0,.12],[1175,.1,.3]]:[[330,0,.12],[247,.12,.25]]);try{navigator.vibrate?.(ok?80:[40,40,40])}catch{}
 }
 function land(){clearInterval(live);phase="";$("live").hidden=true;S.card=null;go("tally")}
@@ -343,13 +399,13 @@ function loop(){
     S.v="tilt";S.left=S.secs;end=now+S.secs*1000;beep([[1047,0,.4]]);return nextCard();
   }
   const was=Math.ceil(S.left);S.left=Math.max(0,(end-now)/1000);const n=Math.ceil(S.left);
-  if(n!==was){$("lt").textContent=n;if(n&&n<=5)beep([[660,0,.12]])}
+  if(n!==was){if(phase==="card")$("lt").textContent=n;$("live").classList.toggle("hurry",n<=10&&phase==="card");if(n&&n<=5)beep([[660,0,.12]])}
   if(!n){beep([[392,0,.3],[330,.25,.3],[262,.5,.6]]);return land()}
-  if(phase==="card"&&s&&Math.abs(up)>DIP)mark(up<0);
+  if(phase==="card"){if(s&&Math.abs(up)>DIP()){held||=now;if(now-held>=120)mark(up<0)}else held=0}
   else if(phase==="flash"&&now-flash>600&&rest)nextCard(); // re-arm only once the phone is upright again
 }
 const DO={
- async ready(){awake();beep([[523,0,.1]]);await sensors();if(S.v==="pass")aim()},
+ async ready(){awake();if(S.fs&&canFS&&!window.DeviceMotionEvent?.requestPermission)full(true);beep([[523,0,.1]]);await sensors();if(S.v==="pass")aim()},
  count(){countdown()},quit(){clearInterval(live);phase="";$("live").hidden=true;go("pass")},
  hit(){mark(true)},miss(){mark(false)},halt(){land()},
  flip(d){S.log[d.i].ok=!S.log[d.i].ok;const y=$("play").scrollTop;render();$("play").scrollTop=y;$("play").querySelector(`[data-i="${d.i}"]`).focus({preventScroll:true})},
@@ -359,9 +415,11 @@ const DO={
  lv(d){S.p[d.i].l=+d.k;setup()},
  cat(d){const c=CATS[d.i];S.cats=S.cats.includes(c)?S.cats.filter(x=>x!==c):[...S.cats,c];setup()},
  opt(d){S[d.k]=d.k==="mode"?d.v:+d.v;if(S.mode==="tilt"&&!S.secs)S.secs=60;setup()},
- start(){awake();scrollTo(0,0);beep([[523,0,.15],[784,.15,.4]]);fresh()},
+ fs(){full(!document.fullscreenElement)},
+ unph(d){PH.splice(+d.i,1);keepPH();setup()},
+ start(){awake();if(S.fs)full(true);scrollTo(0,0);beep([[523,0,.15],[784,.15,.4]]);fresh()},
  again(){awake();fresh()},
- setup(){go("setup");scrollTo(0,0)},
+ setup(){full(false);go("setup");scrollTo(0,0)},
  see(){if(!S.card)deal();go("card")},
  swap(){S.swaps--;deal();go("card")},
  act(){go("act");run();const b=$("play").querySelector('[data-a=pause]');if(b)b.textContent="Pause"},
@@ -373,14 +431,16 @@ const DO={
  back(){if(S.secs&&!S.left)return go("time");S.paused=false;go("act");run()},
  none(){stop();go("miss")},
  next(){finishTurn(null)},
- undo(){const u=S.prev;S.p.forEach((p,i)=>p.s=u.s[i]);S.team=u.team;S.turn=u.turn;S.prev=null;turn()},
+ undo(){const u=S.prev;S.p.forEach((p,i)=>p.s=u.s[i]);S.team=u.team;S.turn=u.turn;S.prev=null;if(S.was){S.best[S.was.k]=S.was.b;S.was=null}turn()},
  finish(){S.prev=null;S.turn=S.p.length*S.rounds;turn()}
 };
 addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;
   const d=b.dataset,sel=`[data-a="${d.a}"]`+["i","k","v"].map(k=>d[k]!=null?`[data-${k}="${d[k]}"]`:"").join("");
   DO[d.a](d);save();
   if(S.v==="setup"&&!b.isConnected&&d.a!=="add")document.querySelector(sel)?.focus({preventScroll:true})});
-addEventListener("input",e=>{const t=e.target;if(t.id==="own")S.own=t.value;else if(t.dataset.i)S.p[t.dataset.i].n=t.value;save()});
+addEventListener("input",e=>{const t=e.target;if(t.type==="file"){const f=[...t.files];t.value="";return addPhotos(f)}
+  if(t.dataset.p){PH[t.dataset.p].n=t.value;keepPH();return}
+  if(t.id==="own")S.own=t.value;else if(t.dataset.i)S.p[t.dataset.i].n=t.value;save()});
 document.addEventListener("visibilitychange",()=>{if(S.v==="setup")return;
   if(!document.hidden)awake();else if(S.v==="tilt")land();else if(S.v==="act"&&tick){stop();S.paused=true;render();save()}});
 

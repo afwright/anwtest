@@ -8,6 +8,7 @@ on:
     branches: ["main", "claude/**"]
     paths:
       - "whistler/**"
+      - "charades/**"
       - ".github/workflows/whistler.yml"
 
 permissions:
@@ -37,6 +38,12 @@ jobs:
         with:
           name: whistler
           path: whistler/
+      # Whistler stays at the site root; the charades game sits beside it.
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp -r whistler/. _site/
+          cp -r charades _site/charades
       - name: Configure Pages
         if: github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v5
@@ -44,7 +51,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: whistler
+          path: _site
 
   # Separate job so the github-pages environment is only touched on main.
   # It runs only if the scrape job succeeded, so a failed scrape leaves the

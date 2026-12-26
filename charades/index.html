@@ -2,12 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 <title>Family charades</title>
 <meta name="claude:search" content="A charades party game for families, played with one phone. In the main mode a player holds the phone to their forehead while everyone else acts out the word on it, then dips it down for correct or tips it up to pass. A second mode is classic charades with one actor and a secret card. Cards match each player's level, with pictures for children who cannot read yet, and families can add photo cards of their own. Looks like a toy theatre with red curtains and a mime. Like Heads Up; also called an acting, guessing or mime game.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#8d0c20">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Charades">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-:root{color-scheme:light;--red:#c4162f;--dark:#8d0c20;--sky:#8fdcec;--sun:#ffd02e;--ink:#3a0710;--paper:#fff}
+@font-face{font-family:"Lilita One";src:url(fonts/lilita-one.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;font-weight:200 1000;src:url(fonts/nunito.woff2) format("woff2");font-display:swap}
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--ss:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));color-scheme:light;--red:#c4162f;--dark:#8d0c20;--sky:#8fdcec;--sun:#ffd02e;--ink:#3a0710;--paper:#fff}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--red);color:var(--ink);font:600 17px/1.45 Nunito,"Trebuchet MS",sans-serif;overflow-x:clip}
@@ -21,18 +30,19 @@ button:active{transform:translateY(2px)}
 .big{font-size:24px;min-height:64px;background:var(--sun);box-shadow:0 5px 0 #c98d00;padding:12px 24px}
 
 /* the theatre */
-#set{position:relative;overflow:hidden;background:var(--sky);height:46vh;min-height:310px}
+#set{position:relative;overflow:hidden;background:var(--sky);height:calc(46vh + var(--st));min-height:calc(310px + var(--st))}
 .game #set{height:100%;min-height:560px}
+@media(display-mode:standalone){.game #set{height:100vh}body{-webkit-user-select:none;user-select:none;overscroll-behavior:none}input,textarea{-webkit-user-select:text;user-select:text}}
 #scene{overflow:visible;position:absolute;inset:0;width:100%;height:100%}
 .cur{position:absolute;top:0;bottom:0;width:51%;background:repeating-linear-gradient(90deg,#a80f26 0,#d11c38 22px,#e02c48 32px,#c4162f 44px,#8d0c20 60px);transition:transform .7s ease-in-out}
 .cur.l{left:0;transform:translateX(-80%)}.cur.r{right:0;transform:translateX(80%)}
 .shut .cur{transform:none}
-.val{position:absolute;top:-2px;left:0;width:100%;height:58px}
-#play{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:76px 20px 24px;gap:14px;overflow-y:auto}
+.val{position:absolute;top:calc(var(--st) - 2px);left:0;width:100%;height:58px;box-shadow:0 -30px #8d0c20,0 -60px #8d0c20}
+#play{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(76px + var(--st)) max(20px,var(--ss)) calc(24px + var(--sb));gap:14px;overflow-y:auto}
 #play[hidden]{display:none}
 .shut #play{justify-content:center;color:#fff}
-.title{position:absolute;left:14%;right:14%;top:74px;text-align:center}
-@media(max-height:480px){.title{top:48px}.title h1{font-size:34px}}
+.title{position:absolute;left:14%;right:14%;top:calc(74px + var(--st));text-align:center}
+@media(max-height:480px){.title{top:calc(48px + var(--st))}.title h1{font-size:34px}}
 .card{background:var(--paper);color:var(--ink);border-radius:22px;padding:26px 22px;width:min(100%,400px);display:grid;gap:10px;box-shadow:0 10px 0 #5f0614}
 .word{font-size:clamp(36px,10vw,50px);overflow-wrap:anywhere}
 .pic{width:140px;height:140px;margin:auto;object-fit:cover;border-radius:16px}.shut #play>.pic{margin:0;background:#fff;border-radius:22px;padding:12px;flex:none}
@@ -50,7 +60,7 @@ button:active{transform:translateY(2px)}
 .score b{white-space:nowrap}
 
 #go{position:absolute;left:50%;bottom:16px;width:180px;margin-left:-90px}.game #go{display:none}
-#fs{position:absolute;z-index:4;top:4px;right:8px;width:48px;padding:0;background:none;color:#fff;display:grid;place-items:center}
+#fs{position:absolute;z-index:4;top:calc(4px + var(--st));right:max(8px,var(--ss));width:48px;padding:0;background:none;color:#fff;display:grid;place-items:center}
 #fs[hidden],#fsn[hidden]{display:none}
 .bits{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .bits i{position:absolute;top:-24px;width:12px;height:20px;animation:fall 3.4s ease-in both}
@@ -63,7 +73,7 @@ button:active{transform:translateY(2px)}
 .file{position:relative;display:grid;place-items:center;min-height:48px;border-radius:14px;background:#fff;color:var(--ink);font-weight:800;cursor:pointer}
 .file input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
 .file:focus-within{outline:4px solid #0a5bd3;outline-offset:2px}
-#setup{background:var(--red);color:#fff;padding:28px max(5vw,16px) 40px}
+#setup{background:var(--red);color:#fff;padding:28px max(5vw,16px,var(--ss)) calc(40px + var(--sb))}
 .game #setup{display:none}
 .in{max-width:1000px;margin:auto;display:grid;gap:30px 44px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:820px){.in{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}}
@@ -82,8 +92,8 @@ input,textarea{width:100%;min-height:48px;border:0;border-radius:12px;padding:10
 /* phone on the forehead */
 #live{position:fixed;inset:0;z-index:5;background:var(--sun);overflow:hidden;user-select:none;-webkit-user-select:none}
 #live.yes{background:#0b7a3b;color:#fff}#live.no{background:#5f0614;color:#fff}
-#rot{position:absolute;left:50%;top:50%;width:100vw;height:100%;transform:translate(-50%,-50%);container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 6%}
-#rot.cw,#rot.ccw{width:100vh;height:100vw}
+#rot{position:absolute;left:50%;top:50%;width:100vw;height:100%;transform:translate(-50%,-50%);container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:max(12px,var(--st)) max(6%,var(--ss)) max(12px,var(--sb))}
+#rot.cw,#rot.ccw{padding:12px max(6%,var(--st),var(--sb));width:100vh;height:100vw}
 #rot.cw{transform:translate(-50%,-50%) rotate(90deg)}#rot.ccw{transform:translate(-50%,-50%) rotate(-90deg)}
 #lt{font-family:"Lilita One","Arial Black",sans-serif;font-size:max(28px,8cqh)}
 #lw{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-family:"Lilita One","Arial Black",sans-serif;font-size:min(27cqh,calc(160cqw/var(--n,10)))}
@@ -95,8 +105,8 @@ input,textarea{width:100%;min-height:48px;border:0;border-radius:12px;padding:10
 .tally button{width:100%;display:flex;justify-content:space-between;gap:12px;text-align:left}
 .tally li{background:none;padding:0}.tally button[aria-pressed=false]{background:#5f0614;color:#fff}
 .how{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:18px}
-@media(min-width:700px){.title{left:20%;right:20%}.game #play{padding-top:90px}}
-@media(max-height:480px){.game #set{min-height:0}.game #play{padding:44px 64px 12px;gap:8px;justify-content:safe center}.val{height:36px}.how{font-size:16px;gap:2px}#play h1{font-size:32px}.game .big{min-height:52px}.sun{width:110px;height:110px}.clock{font-size:42px}.card{padding:12px 22px}.card .pic{width:90px;height:90px}}
+@media(min-width:700px){.title{left:20%;right:20%}.game #play{padding-top:calc(90px + var(--st))}}
+@media(max-height:480px){.game #set{min-height:0}.game #play{padding:calc(44px + var(--st)) max(64px,var(--ss)) calc(12px + var(--sb));gap:8px;justify-content:safe center}.val{height:36px}.how{font-size:16px;gap:2px}#play h1{font-size:32px}.game .big{min-height:52px}.sun{width:110px;height:110px}.clock{font-size:42px}.card{padding:12px 22px}.card .pic{width:90px;height:90px}}
 @media(prefers-reduced-motion:reduce){.cur{transition:none}.bits{display:none}#live.hurry #lt{animation:none}}
 </style>
 </head>
@@ -147,7 +157,7 @@ input,textarea{width:100%;min-height:48px;border:0;border-radius:12px;padding:10
     <textarea id="own" rows="3" placeholder="Grandpa snoring&#10;Our dog at bath time"></textarea>
     <p class="note">These turn up often for Kid and Big players.</p></section>
   <section class="wide"><h2>How shall we play?</h2><div id="opts" class="opt"></div>
-    <p class="note" id="fsn" hidden>This browser has no full screen for web pages (iPhones don't). Turning the phone sideways gives the most room.</p>
+    <p class="note" id="fsn" hidden></p>
     <button class="big start" data-a="start">Start the show</button><claude-share></claude-share>
     <p class="note">Pictures: <a href="https://github.com/microsoft/fluentui-emoji" style="color:#fff">Fluent Emoji</a> by Microsoft, MIT license.</p></section>
 </div></main>
@@ -235,10 +245,14 @@ function deal(){
   }
   S.card=from[Math.floor(Math.random()*from.length)];S.used.push(S.card.k);
 }
-const FE=document.documentElement,canFS=!!(document.fullscreenEnabled&&FE.requestFullscreen);
-async function full(on){try{if(on&&!document.fullscreenElement)await FE.requestFullscreen({navigationUI:"hide"});else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch{}}
+const FE=document.documentElement,APP=navigator.standalone===true||matchMedia("(display-mode:standalone)").matches,
+ canFS=!APP&&!!(document.fullscreenEnabled&&FE.requestFullscreen);
+async function full(on){try{if(on&&canFS&&!document.fullscreenElement)await FE.requestFullscreen({navigationUI:"hide"});else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch{}}
 document.addEventListener("fullscreenchange",()=>{const on=!!document.fullscreenElement;$("fs").setAttribute("aria-pressed",on);$("fs").setAttribute("aria-label",on?"Leave full screen":"Full screen")});
-$("fs").hidden=!canFS;$("fsn").hidden=canFS;
+$("fs").hidden=!canFS;$("fsn").hidden=canFS||APP;
+$("fsn").textContent=window.claude?"This browser has no full screen for web pages (iPhones don't). Turning the phone sideways gives the most room."
+ :"For full screen on iPhone: in Safari tap Share, then Add to Home Screen, and open Charades from its icon. Add your photos there, because the app keeps its own.";
+if(!window.claude&&location.protocol==="https:"||location.hostname==="localhost")navigator.serviceWorker?.register("sw.js").catch(()=>{});
 async function shrink(file){          // 480px square JPEG, so dozens fit in browser storage
   const u=URL.createObjectURL(file),im=new Image();im.src=u;
   try{await im.decode()}finally{URL.revokeObjectURL(u)}
@@ -370,7 +384,7 @@ const btn=(a,t,c="")=>`<button class="${c}" data-a="${a}">${t}</button>`;
 function aim(){
   clearInterval(live);S.v="aim";phase="aim";calm=0;cd=0;$("live").hidden=false;save();
   const tap=!sensing();
-  face("",tap?"To tilt, open this in Safari or Chrome":"Phone on your forehead",tap?"Tilt is off":"Screen facing out");
+  face("",tap?(APP?"Tilt is off. Close the app, reopen it and tap Allow":"To tilt, open this in Safari or Chrome"):"Phone on your forehead",tap?"Tilt is off":"Screen facing out");
   $("lb").innerHTML=(tap?btn("count","Play with taps","big"):"")+btn("quit","Back","quiet");
   live=setInterval(loop,50);
 }
